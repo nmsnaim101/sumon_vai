@@ -113,7 +113,7 @@ const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 function slipActs(c,r){const nm='voter-slip-'+r.a+'-'+r.g+'-'+r.s+'.png';return[
  ['⬇ ডাউনলোড',async()=>{const b=await toBlob(c),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}],
  ['🖨 প্রিন্ট',()=>{const w=open('','_blank');if(!w)return;w.document.write('<title>ভোটার স্লিপ</title><style>body{margin:0;text-align:center}img{max-width:100%;width:520px}@page{margin:10mm}</style><img src="'+c.toDataURL('image/png')+'" onload="print()">');w.document.close()}],
- ['💬 শেয়ার',async()=>{try{const b=await toBlob(c),f=new File([b],nm,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'ভোটার স্লিপ'});return}}catch(e){if(e&&e.name==='AbortError')return}window.shWA&&window.shWA('🎫 আমার ভোটার স্লিপ। ধানের শীষে ভোট দিন! — '+(CFG.name||''),CFG.site)}]]}
+ ['💬 শেয়ার',async()=>{try{const b=await toBlob(c),f=new File([b],nm,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'ভোটার স্লিপ'});return}}catch(e){if(e&&e.name==='AbortError')return}window.shWA&&window.shWA('🎫 আমার ভোটার ক্রমিক নং: '+a2b(r.s)+(r.g?' (মহিলা)':' (পুরুষ)')+' · ওয়ার্ড '+a2b(r.w)+' · '+DB.areas[r.a][0]+'\nধানের শীষে ভোট দিন! — '+(CFG.name||''),CFG.site)}]]}
 async function showSlip(r){const c=await slip(r);window.SB&&SB.hit&&SB.hit('slip',1);
  const html='✅ <b>স্লিপ পাওয়া গেছে</b><br><span class="ch-w">ওয়ার্ড '+a2b(r.w)+'</span> ক্রমিক '+a2b(r.s)+'<img class="sl" alt="ভোটার স্লিপ" src="'+c.toDataURL('image/png')+'">';
  const acts=slipActs(c,r).map(x=>[x[0],'fn']);
