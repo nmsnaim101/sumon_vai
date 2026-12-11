@@ -1,13 +1,16 @@
-// ============ সুমন ভাই ক্যাম্পেইন সাইট — Apps Script (ভার্সন ৩) ============
+// ============ সুমন ভাই ক্যাম্পেইন সাইট — Apps Script (ভার্সন ৪) ============
 // এই স্ক্রিপ্ট আপনার Google Sheet-এর সাথে যুক্ত (Extensions → Apps Script থেকে খোলা)।
 // লগিন: পাসওয়ার্ড + আপনার Gmail-এ আসা ৬ ডিজিটের কোড (প্রতিবার নতুন কোড)।
 const ADMIN_PW='nmsadmin';          // অ্যাডমিন পাসওয়ার্ড
 const MAX_BAD=5, LOCK_SEC=300;      // ৫ বার ভুল হলে ৫ মিনিট বন্ধ
 const OTP_SEC=600, TOKEN_SEC=21600; // কোড ১০ মিনিট, লগিন ৬ ঘণ্টা
 const T_EV='কর্মসূচি', T_PR='সমস্যা', T_ST='সেটিং', T_CT='কনটেন্ট', T_NW='খবর', T_SX='পরিসংখ্যান';
+const T_SP='সমর্থন', T_PL='জরিপ', T_RF='রেফারেল', T_HS='বাড়ি';
+const H_SP=['সময়','নাম','ওয়ার্ড'], H_PL=['বিকল্প','ভোট'], H_RF=['কোড','নাম','ভিজিট','তৈরি'], H_HS=['কী','অবস্থা','মন্তব্য','সময়'];
 const H_CT=['কী','মান'], H_NW=['আইডি','তারিখ','শিরোনাম','লেখা','ছবি'], H_SX=['তারিখ','কী','সংখ্যা','চাবি'];
-const SXK=['visit','home','make','manifesto','drug','gallery','ward','guide','svc','form','news','chat','slip','share','install'];
-const CTK=['ticker','pledges','videos'];
+const SXK=['visit','home','make','manifesto','drug','gallery','ward','guide','svc','form','news','chat','slip','share','install','support','poll','center','qr','ref','wa','easy','probchat','w1','w2','w3','w4','w5','w6','w7','w8','w9','ban1','ban2','ban3','ban4','ban5'];
+const CTK=['ticker','pledges','videos','centers','poll','timeline'];
+const H_HS_STATUS=['','যোগাযোগ হয়েছে','সমর্থন জানিয়েছেন','দ্বিধায় আছেন','ফেরত যেতে হবে','যাওয়া হয়নি'];
 const H_MSG=['সময়','ধরন','নাম','ফোন','ওয়ার্ড','বার্তা'];
 const H_EV=['আইডি','তারিখ','সময়','স্থান','কর্মসূচি','বিবরণ'];
 const H_PR=['নম্বর','সময়','নাম','ফোন','ওয়ার্ড','বিষয়','বিবরণ','অবস্থা','মন্তব্য'];
@@ -32,6 +35,8 @@ function doGet(e){
   if(p.a==='news')return j_(news_());
   if(p.a==='nimg')return j_(nimg_(String(p.id||'')));
   if(p.a==='hit'){hit_(String(p.k||''));return ContentService.createTextOutput('ok')}
+  if(p.a==='cnt')return j_(cnt_());
+  if(p.a==='rh'){refHit_(String(p.c||''));return ContentService.createTextOutput('ok')}
   return ContentService.createTextOutput('Apps Script চালু আছে ✓');
 }
 function pub_(){
@@ -56,7 +61,10 @@ function doPost(e){
   const a=d.action;
   if(a==='otp1')return otp1_(d);
   if(a==='otp2')return otp2_(d);
-  if(a==='prob')return prob_(d);
+  if(a==='prob'){if(!rate_('prob',20,600))return j_({ok:false,err:'অনেক অনুরোধ এসেছে, একটু পরে চেষ্টা করুন।'});return prob_(d)}
+  if(a==='sup')return supAdd_(d);
+  if(a==='vote')return voteAdd_(d);
+  if(a==='refnew')return refNew_(d);
   if(a==='hit'){hit_(String(d.k||''));return j_({ok:true})}
   if(a){
     if(!tok_(d.token))return j_({ok:false,err:'লগিনের সময় শেষ। আবার লগিন করুন।',relogin:true});
@@ -73,9 +81,18 @@ function doPost(e){
     if(a==='nw_put')return nwPut_(d);
     if(a==='nw_del')return nwDel_(d);
     if(a==='sx_get')return j_(sxGet_());
+    if(a==='sp_list')return j_({ok:true,rows:rows_(tab_(T_SP,H_SP)).reverse().slice(0,1500).map(r=>[iso_(r[0]),String(r[1]),String(r[2])])});
+    if(a==='rf_list')return j_({ok:true,rows:rows_(tab_(T_RF,H_RF)).map(r=>[String(r[0]),String(r[1]),+r[2]||0,iso_(r[3])]).sort((x,y)=>y[2]-x[2]).slice(0,300)});
+    if(a==='pl_get')return j_(plGet_());
+    if(a==='pl_reset'){const sh=tab_(T_PL,H_PL);if(sh.getLastRow()>1)sh.getRange(2,1,sh.getLastRow()-1,2).clearContent();ch_().remove('cnt');return j_({ok:true})}
+    if(a==='hs_get')return j_({ok:true,rows:rows_(tab_(T_HS,H_HS)).map(r=>[String(r[0]),String(r[1]),String(r[2]),iso_(r[3])])});
+    if(a==='hs_set')return hsSet_(d);
+    if(a==='bk_all')return j_(bkAll_());
+    if(a==='bk_drive')return j_(bkDrive_());
     return j_({ok:false,err:'অজানা কাজ'});
   }
   // সাধারণ বার্তা/মতামত/স্বেচ্ছাসেবক ফর্ম
+  if(!rate_('form',30,600))return ContentService.createTextOutput('busy');
   const s=msgs_();s.getRange('D2:E').setNumberFormat('@');
   s.appendRow([new Date(),cl_(d.type),cl_(d.name),cl_(d.phone),cl_(d.ward),cl_(d.msg)]);
   return ContentService.createTextOutput('ok');
@@ -159,6 +176,9 @@ function ctSave_(d){
   const T=(x,n)=>String(x==null?'':x).slice(0,n);
   if(k==='ticker')v=v.slice(0,30).map(x=>T(x,200)).filter(Boolean);
   if(k==='videos')v=v.slice(0,80).map(x=>({t:T(x.t,120),u:T(x.u,400),c:T(x.c,60)})).filter(x=>x.u);
+  if(k==='centers')v=v.slice(0,80).map(x=>({n:T(x.n,120),w:T(x.w,20),ar:T(x.ar,300),a:T(x.a,200),m:T(x.m,400),g:T(x.g,80),gp:T(x.gp,30)})).filter(x=>x.n);
+  if(k==='poll')v=v.slice(0,1).map(x=>({q:T(x.q,200),o:(x.o||[]).slice(0,8).map(y=>T(y,100)).filter(Boolean)})).filter(x=>x.q&&x.o.length>1);
+  if(k==='timeline')v=v.slice(0,40).map(x=>({y:T(x.y,30),t:T(x.t,150),x:T(x.x,600)})).filter(x=>x.t);
   if(k==='pledges')v=v.slice(0,12).map(x=>({t:T(x.t,120),d:T(x.d,600),pts:(x.pts||[]).slice(0,12).map(y=>T(y,300)).filter(Boolean),more:(x.more||[]).slice(0,12).map(y=>T(y,1200)).filter(Boolean)})).filter(x=>x.t);
   const js=JSON.stringify(v);if(js.length>45000)return j_({ok:false,err:'লেখা অনেক বড় হয়ে গেছে।'});
   const s=tab_(T_CT,H_CT),vals=rows_(s);let row=0;vals.forEach((r,i)=>{if(String(r[0])===k)row=i+2});
@@ -216,9 +236,102 @@ function sxGet_(){
   return {ok:true,rows:rows_(tab_(T_SX,H_SX)).map(r=>[iso_(r[0]),String(r[1]),+r[2]||0]).filter(r=>r[0]>=lim)};
 }
 
+
+// ---------- ঝুঁকি কমানো: সহজ হার-সীমা (স্প্যাম ঠেকাতে) ----------
+function rate_(k,max,sec){
+  const c=ch_(),key='r_'+k,n=+(c.get(key)||0);
+  if(n>=max)return false;
+  c.put(key,String(n+1),sec);return true;
+}
+
+// ---------- সমর্থন জানান / জরিপ / রেফারেল (সবার জন্য) ----------
+function cnt_(){
+  const c=ch_().get('cnt');if(c)return JSON.parse(c);
+  const sp=Math.max(0,tab_(T_SP,H_SP).getLastRow()-1);
+  const pl=[0,0,0,0,0,0,0,0];rows_(tab_(T_PL,H_PL)).forEach(r=>{const i=+r[0];if(i>=0&&i<8)pl[i]=+r[1]||0});
+  const o={ok:true,sup:sp,poll:pl};
+  try{ch_().put('cnt',JSON.stringify(o),30)}catch(x){}
+  return o;
+}
+function supAdd_(d){
+  if(d.hp)return j_({ok:true});
+  const name=cl_(d.name,80);if(!name)return j_({ok:false,err:'নাম লিখুন।'});
+  if(!rate_('sup',30,600))return j_({ok:false,err:'অনেক অনুরোধ এসেছে, একটু পরে চেষ্টা করুন।'});
+  tab_(T_SP,H_SP).appendRow([new Date(),name,cl_(d.ward,30)]);
+  ch_().remove('cnt');return j_({ok:true,n:cnt_().sup});
+}
+function voteAdd_(d){
+  const i=parseInt(d.opt,10);if(!(i>=0&&i<8))return j_({ok:false});
+  if(!rate_('vote',80,600))return j_({ok:false,err:'একটু পরে চেষ্টা করুন।'});
+  const lock=LockService.getScriptLock();if(!lock.tryLock(5000))return j_({ok:false});
+  try{
+    const s=tab_(T_PL,H_PL),n=s.getLastRow(),f=n>1?s.getRange(2,1,n-1,1).createTextFinder(String(i)).matchEntireCell(true).findNext():null;
+    if(f){const c=s.getRange(f.getRow(),2);c.setValue((+c.getValue()||0)+1)}else s.appendRow([i,1]);
+    ch_().remove('cnt');return j_({ok:true,poll:cnt_().poll});
+  }finally{lock.releaseLock()}
+}
+function plGet_(){return {ok:true,poll:cnt_().poll}}
+function slug_(n){return String(n||'').replace(/[^0-9a-z]/gi,'').toLowerCase().slice(0,3)+sha_(String(n)+String(Date.now())+Utilities.getUuid()).slice(0,5)}
+function refNew_(d){
+  const name=cl_(d.name,60);if(!name)return j_({ok:false,err:'নাম লিখুন।'});
+  if(!rate_('refnew',15,600))return j_({ok:false,err:'একটু পরে চেষ্টা করুন।'});
+  const code=slug_(name);
+  tab_(T_RF,H_RF).appendRow([code,name,0,new Date()]);
+  return j_({ok:true,code:code});
+}
+function refHit_(code){
+  if(!/^[0-9a-z]{5,12}$/.test(code))return;
+  if(!rate_('rh',400,600))return;
+  const lock=LockService.getScriptLock();if(!lock.tryLock(3000))return;
+  try{
+    const s=tab_(T_RF,H_RF),n=s.getLastRow(),f=n>1?s.getRange(2,1,n-1,1).createTextFinder(code).matchEntireCell(true).findNext():null;
+    if(f){const c=s.getRange(f.getRow(),3);c.setValue((+c.getValue()||0)+1)}
+  }finally{lock.releaseLock()}
+}
+
+// ---------- বাড়ি ভিত্তিক যোগাযোগ ট্র্যাকার (শুধু অ্যাডমিন; কোনো ভোটারের নাম/নম্বর জমা হয় না) ----------
+function hsSet_(d){
+  const list=(Array.isArray(d.items)?d.items:[]).slice(0,400);
+  if(!list.length)return j_({ok:true,n:0});
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{
+    const s=tab_(T_HS,H_HS),v=rows_(s),idx={};
+    v.forEach((r,i)=>idx[String(r[0])]=i);
+    const now=Utilities.formatDate(new Date(),'Asia/Dhaka','yyyy-MM-dd HH:mm');
+    list.forEach(x=>{
+      const k=cl_(x.k,150),st=H_HS_STATUS.indexOf(String(x.s||''))>=0?String(x.s||''):'',nt=cl_(x.n,300);if(!k)return;
+      const row=[k,st,nt,now];
+      if(k in idx)v[idx[k]]=row;else{idx[k]=v.length;v.push(row)}
+    });
+    const out=v.filter(r=>r[1]||r[2]);
+    if(s.getLastRow()>1)s.getRange(2,1,s.getLastRow()-1,4).clearContent();
+    if(out.length)s.getRange(2,1,out.length,4).setNumberFormat('@').setValues(out);
+    return j_({ok:true,n:list.length});
+  }finally{lock.releaseLock()}
+}
+
+// ---------- ব্যাকআপ ----------
+function bkAll_(){
+  const o={ok:true,at:new Date().toISOString(),tabs:{}};
+  ss_().getSheets().forEach(sh=>{
+    const nm=sh.getName(),n=sh.getLastRow();if(n<1)return;
+    let v=sh.getRange(1,1,n,sh.getLastColumn()).getValues().map(r=>r.map(x=>x instanceof Date?x.toISOString():x));
+    if(nm===T_NW)v=v.map((r,i)=>i?[r[0],r[1],r[2],r[3],r[4]?'(ছবি আছে)':'']:r);
+    o.tabs[nm]=v;
+  });
+  return o;
+}
+function bkDrive_(){
+  try{
+    const f=DriveApp.getFileById(ss_().getId()).makeCopy('সুমন সাইট ব্যাকআপ '+Utilities.formatDate(new Date(),'Asia/Dhaka','yyyy-MM-dd HH:mm'));
+    return {ok:true,url:f.getUrl()};
+  }catch(x){return {ok:false,err:'Drive-এ কপি করা যায়নি। Apps Script-এ authorize ফাংশন আবার একবার চালান (Drive অনুমতি লাগবে)।'}}
+}
+
 // ---------- একবার চালিয়ে অনুমতি দিন (Gmail পাঠানোর জন্য জরুরি) ----------
 function authorize(){
-  tab_(T_EV,H_EV);tab_(T_PR,H_PR);tab_(T_ST,H_ST);tab_(T_CT,H_CT);tab_(T_NW,H_NW);tab_(T_SX,H_SX);msgs_();
+  tab_(T_EV,H_EV);tab_(T_PR,H_PR);tab_(T_ST,H_ST);tab_(T_CT,H_CT);tab_(T_NW,H_NW);tab_(T_SX,H_SX);tab_(T_SP,H_SP);tab_(T_PL,H_PL);tab_(T_RF,H_RF);tab_(T_HS,H_HS);msgs_();
+  try{DriveApp.getRootFolder()}catch(e){}
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(),'অনুমতি সফল ✓','অ্যাডমিন লগিন কোড এই ঠিকানায় আসবে।');
   Logger.log('ঠিক আছে — আপনার Gmail-এ একটা টেস্ট মেইল গেছে।');
 }

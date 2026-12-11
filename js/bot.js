@@ -118,6 +118,7 @@ async function showSlip(r){const c=await slip(r);window.SB&&SB.hit&&SB.hit('slip
  const html='✅ <b>স্লিপ পাওয়া গেছে</b><br><span class="ch-w">ওয়ার্ড '+a2b(r.w)+'</span> ক্রমিক '+a2b(r.s)+'<img class="sl" alt="ভোটার স্লিপ" src="'+c.toDataURL('image/png')+'">';
  const acts=slipActs(c,r).map(x=>[x[0],'fn']);
  await bot(html,[],{after:b=>{const a=document.createElement('div');a.className='ba';slipActs(c,r).forEach(x=>{const bt=document.createElement('button');bt.textContent=x[0];bt.onclick=x[1];a.appendChild(bt)});b.insertBefore(a,b.querySelector('.tm'));down()}});
+ try{const cs=window.SBcen&&SBcen.find(r.w,DB.areas[r.a][0]);if(cs&&cs.list.length)bot('📍 <b>'+(cs.exact?'আপনার ভোট কেন্দ্র':'আপনার ওয়ার্ডের ভোট কেন্দ্র')+'</b><br>'+cs.list.slice(0,4).map(c=>'• '+esc(c.n)+(c.a?' — '+esc(c.a):'')).join('<br>'))}catch(e){}
  bot('ভোট দিতে জাতীয় পরিচয়পত্র সাথে নিতে ভুলবেন না। আরেকজনের স্লিপ লাগলে নাম ও পিতার নাম লিখুন।',[['🗳️ ভোটের নিয়ম','ask:ভোট দেওয়ার নিয়ম']])}
 // ---------- স্লিপ প্রবাহ ----------
 function askSlip(){mode='slip';pend=null;return bot('স্লিপ বের করতে এভাবে লিখুন:<br>• <b>নাম, পিতার নাম</b> — যেমন: “রহিমা বেগম, পিতা আব্দুল করিম”<br>• অথবা <b>১২ ডিজিটের ভোটার নম্বর</b> (পুরনো ১৩/১৭ ডিজিটের এনআইডি নম্বরও চলবে)')}
@@ -142,6 +143,7 @@ const _act=act;act=function(a,l){if(a.startsWith('pick:')){const r=DB&&DB.byV.ge
 // ---------- উত্তর ----------
 function strong(t){const m=match(norm(t),3);return m}
 function reply(t){const o=parse(t),nt=norm(t);
+ const fl=flowIn(t,nt,o);if(fl)return fl;
  // ১) নম্বর পাঠালে
  if(o.num&&(mode==='slip'||o.num.length>=10)){return lookup(o)}
  // ২) নাম+পিতা স্পষ্ট থাকলে
@@ -165,9 +167,75 @@ function reply(t){const o=parse(t),nt=norm(t);
  const sug=m.filter(x=>x[0]>=3).slice(0,3);
  return bot('দুঃখিত, প্রশ্নটি ঠিক বুঝতে পারিনি। 🙏 নিচের কোনোটি জানতে চান?'+(sug.length?'':'<br>অথবা ফোন করুন: <a href="tel:'+(CFG.tel||'')+'">'+esc(CFG.phone||'')+'</a>'),
   sug.map(x=>[x[1].e.k[0],'ask:'+x[1].e.k[0]]).concat(sug.length?[]:[['🎫 ভোটার স্লিপ','slip'],['🗳️ ভোটের নিয়ম','ask:ভোট দেওয়ার নিয়ম'],['👤 প্রার্থী পরিচয়','ask:প্রার্থী কে']]))}
+// ---------- সক্রিয় সহকারী: সমস্যা জানানো, ট্র্যাকিং, ভোট কেন্দ্র, সমর্থন, QR ----------
+const U0=()=>CF().formUrl||'',SUBJ=['রাস্তাঘাট','বিদ্যুৎ','পানি ও স্যানিটেশন','মাদক','শিক্ষা','স্বাস্থ্য','অন্যান্য'];
+let P=null;
+const WB=p=>[1,2,3,4,5,6,7,8,9].map(n=>['ওয়ার্ড '+a2b(n),p+':'+n]);
+function startProb(){mode='prob';P={st:'name'};return bot('এলাকার সমস্যা জানাতে আমি সাহায্য করছি। প্রথমে আপনার <b>নাম</b> লিখুন।',[['বাতিল','pc']])}
+function askSubj(){P.st='subj';return bot('সমস্যাটি কোন বিষয়ের?',SUBJ.map((x,i)=>[x,'ps:'+i]))}
+function askMsg(){P.st='msg';return bot('সমস্যাটি সংক্ষেপে লিখুন (কোথায়, কী সমস্যা)।')}
+function askPhone(){P.st='phone';return bot('ফোন নম্বর দিতে চাইলে লিখুন (ঐচ্ছিক)। এতে প্রয়োজনে আপনার সাথে যোগাযোগ করা যাবে।',[['এড়িয়ে যান','pskip']])}
+async function sendProb(){mode=null;const d=P;P=null;if(!U0())return bot('দুঃখিত, এখন জমা নেওয়া যাচ্ছে না। ফোন করুন: '+fill('{{phone}}'));
+ await bot('জমা দেওয়া হচ্ছে…',[],{after:async b=>{let r=null;try{const rs=await fetch(U0(),{method:'POST',body:JSON.stringify({action:'prob',name:d.name,phone:d.phone||'',ward:d.ward||'',subject:d.subj,msg:d.msg})});r=JSON.parse(await rs.text())}catch(e){}b.remove();
+  if(r&&r.ok){window.SB&&SB.hit&&SB.hit('form',1);try{fetch(U0()+'?a=hit&k=probchat',{mode:'no-cors',keepalive:true})}catch(e){}
+   bot('✅ আপনার সমস্যা জমা হয়েছে।<br>ট্র্যাকিং নম্বর: <b style="font-size:20px;letter-spacing:1px">'+a2b(r.id)+'</b><br>নম্বরটি লিখে রাখুন, এটি দিয়ে যেকোনো সময় অবস্থা দেখতে পারবেন।',[['🔎 এখনই অবস্থা দেখুন','trk:'+r.id]])}
+  else bot('দুঃখিত, জমা দেওয়া গেল না'+(r&&r.err?': '+esc(r.err):'')+'। ইন্টারনেট দেখে আবার চেষ্টা করুন বা ফোন করুন: '+fill('{{phone}}'),[['আবার চেষ্টা করুন','probagain']])}})}
+function probStep(t){const s=String(t).trim();if(/^(বাতিল|cancel|না থাক|থাক)$/i.test(s)){mode=null;P=null;return bot('ঠিক আছে, বাতিল করলাম। আর কিছু জানতে চাইলে লিখুন।')}
+ if(!P)return startProb();
+ if(P.st==='name'){if(s.length<2)return bot('নামটি আরেকটু স্পষ্ট করে লিখুন।');P.name=s.slice(0,60);P.st='ward';return bot('ধন্যবাদ, <b>'+esc(P.name)+'</b>। সমস্যাটি কোন ওয়ার্ডের?',WB('pw').concat([['জানি না','pw:0']]))}
+ if(P.st==='ward'){const m=d2a(s).match(/[1-9]/);P.ward=m?'ওয়ার্ড '+m[0]:'';return askSubj()}
+ if(P.st==='subj'){const i=SUBJ.findIndex(x=>norm(s).includes(norm(x).split(' ')[0]));P.subj=SUBJ[i<0?6:i];return askMsg()}
+ if(P.st==='msg'){if(s.length<8)return bot('একটু বিস্তারিত লিখুন, যাতে সমস্যাটি বোঝা যায়।');P.msg=s.slice(0,1500);return askPhone()}
+ if(P.st==='phone'){const n=d2a(s).replace(/\D/g,'');if(n.length>=10&&n.length<=14){P.phone=n;return sendProb()}return bot('ফোন নম্বর ঠিক বোঝা যায়নি। ১১ ডিজিটের নম্বর লিখুন, অথবা এড়িয়ে যান।',[['এড়িয়ে যান','pskip']])}}
+async function track(id){id=d2a(id);mode=null;
+ if(!U0())return bot('এখন অবস্থা দেখা যাচ্ছে না।');
+ await bot('খুঁজছি…',[],{after:async b=>{let r=null;try{r=await (await fetch(U0()+'?a=track&id='+id)).json()}catch(e){}b.remove();
+  if(r&&r.ok){const c={'নতুন':'🟡','চলমান':'🔵','সমাধান হয়েছে':'🟢'}[r.status]||'⚪';
+   bot(c+' নম্বর <b>'+a2b(id)+'</b><br>বিষয়: '+esc(r.subject)+'<br>অবস্থা: <b>'+esc(r.status)+'</b>'+(r.note?'<br>মন্তব্য: '+esc(r.note):''))}
+  else bot((r&&r.err?esc(r.err):'এই মুহূর্তে অবস্থা দেখা যাচ্ছে না।')+' নম্বরটি আবার দেখে লিখুন।',[['সমস্যা জানাতে চাই','probagain']])}})}
+function cenWard(n){mode=null;const S=window.SBcen;const L=S?S.list().filter(c=>{const m=d2a(c.w||'').match(/\d/);return m&&m[0]===String(n)}):[];
+ if(!L.length)return bot('ওয়ার্ড '+a2b(n)+'-এর কোনো কেন্দ্রের তথ্য এখনো দেওয়া হয়নি। আপনার ভোটার স্লিপ বের করে দেখুন, ক্রমিক নম্বর পাবেন।',[['🎫 ভোটার স্লিপ','slip']]);
+ return bot('📍 <b>ওয়ার্ড '+a2b(n)+'-এর ভোট কেন্দ্র</b><br>'+L.map(c=>'• <b>'+esc(c.n)+'</b>'+(c.ar?' <small>('+esc(c.ar)+')</small>':'')+(c.a?'<br>&nbsp;&nbsp;'+esc(c.a):'')+'<br>&nbsp;&nbsp;<a href="'+esc(/^https?:\/\//.test(c.m||'')?c.m:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((c.n||'')+' '+(c.a||'')+' বেগমগঞ্জ নোয়াখালী'))+'" target="_blank" rel="noopener">🗺 ম্যাপে দেখুন</a>'+(c.g?' · এজেন্ট: '+esc(c.g)+(c.gp?' <a href="tel:'+esc(String(c.gp).replace(/[^\d+]/g,''))+'">'+esc(c.gp)+'</a>':''):'')).join('<br>'),[['🎫 আমার ক্রমিক নম্বর','slip']])}
+function cenAsk(){const S=window.SBcen;if(!S||!S.list().length){window.SB&&SB.hit&&SB.hit('chat');return bot('ভোট কেন্দ্রের তালিকা এখনো প্রকাশ হয়নি। প্রকাশ হলেই এখানে ও সাইটের “গাইড” পেজে পাবেন। এখন ভোটার স্লিপ বের করলে আপনার ওয়ার্ড ও ক্রমিক নম্বর জানতে পারবেন।',[['🎫 ভোটার স্লিপ','slip']])}
+ mode='cen';return bot('আপনার ওয়ার্ড কোনটি? বেছে নিন। না জানলে ভোটার স্লিপ বের করুন।',WB('cn').concat([['🎫 স্লিপ বের করুন','slip']]))}
+function flowIn(t,nt,o){const raw=String(t);
+ if(mode==='prob')return probStep(raw);
+ const d=d2a(raw);
+ // সমস্যার ট্র্যাকিং নম্বর (৬ ডিজিট)
+ const tm=d.match(/(?:^|\D)(\d{6})(?:\D|$)/);
+ if(tm&&!o.num&&(mode==='trk'||/^\s*\d{6}\s*$/.test(d)&&mode!=='slip'||/সমস্যা|অবস্থা|ট্র্যাক|স্ট্যাটাস|status|অভিযোগ/i.test(raw)&&mode!=='slip'))return track(tm[1]);
+ if(mode==='trk'){mode=null}
+ if(/(ট্র্যাক|ট্রাক|অবস্থা দেখ|সমস্যার অবস্থা|অভিযোগের অবস্থা|আমার সমস্যার কী হলো)/.test(raw)&&!tm){mode='trk';return bot('সমস্যা জানানোর সময় পাওয়া <b>৬ ডিজিটের ট্র্যাকিং নম্বর</b>টি লিখুন।')}
+ if(mode==='cen'){const m=d.match(/^\s*(?:ওয়ার্ড\s*)?([1-9])\s*$/);if(m)return cenWard(m[1]);mode=null}
+ // সমস্যা জানাতে চাই
+ if(/(সমস্যা|অভিযোগ)\s*(জানাব|জানাতে|জানাই|জানান|লিখব|লিখতে|দিতে|দেব|আছে|হয়েছে)|রিপোর্ট করব|অভিযোগ করব/.test(raw)||/^(সমস্যা|অভিযোগ)$/.test(raw.trim()))return startProb();
+ // ভোট কেন্দ্র
+ if(/ভোট\s*কেন্দ্র\s*(কোথায়|কোনটা|কোনটি|কোন|খুঁজ|জানত|দেখত|জানব|জানি)|আমার\s*ভোট\s*কেন্দ্র|কেন্দ্র\s*(কোথায়|কোনটা|কোনটি)|কোন\s*কেন্দ্রে/.test(raw))return cenAsk();
+ // সমর্থন, QR
+ if(/সমর্থন\s*(জানাব|জানাতে|জানাই|করব|করতে|দিব|দিতে)|সাপোর্ট\s*(করব|দিব)/.test(raw))return bot('সমর্থন জানাতে নাম ও ওয়ার্ড দিলেই হবে, মাত্র এক মিনিট। 🌾',[['🌾 সমর্থন জানান','sup']]);
+ if(/qr|কিউআর|কিউ আর|কিউ-আর/i.test(raw))return bot('QR কোড সহ পোস্টার বানিয়ে ডাউনলোড বা প্রিন্ট করতে পারবেন। লিফলেট ও পোস্টারে লাগালে মানুষ স্ক্যান করেই সাইটে আসবে।',[['📱 QR পোস্টার বানান','qr']]);
+ if(/শেয়ার লিংক|রেফারেল|নিজের লিংক|আমার লিংক/.test(raw))return bot('হোম পেজের “বন্ধুদের কাছে পৌঁছে দিন” অংশে নাম দিয়ে নিজের লিংক বানাতে পারবেন। কতজন আপনার লিংকে ঢুকলো তার গণনা থাকবে।',[['🏠 হোমে যান','go:home']]);
+ return null}
+const _act3=act;act=function(a,l){
+ if(a==='pc'){mode=null;P=null;user(l);return bot('বাতিল করলাম। আর কিছু জানতে চাইলে লিখুন।')}
+ if(a==='probagain'){user(l);return startProb()}
+ if(a.startsWith('pw:')&&P&&P.st==='ward'){user(l);P.ward=a.slice(3)==='0'?'':'ওয়ার্ড '+a.slice(3);return askSubj()}
+ if(a.startsWith('ps:')&&P&&P.st==='subj'){user(l);P.subj=SUBJ[+a.slice(3)]||'অন্যান্য';return askMsg()}
+ if(a==='pskip'&&P&&P.st==='phone'){user(l);return sendProb()}
+ if(a.startsWith('trk:')){user(l);return track(a.slice(4))}
+ if(a.startsWith('cn:')){user(l);return cenWard(a.slice(3))}
+ if(a==='sup'){close();SB().go&&SB().go('home');setTimeout(()=>{const e=$('msup');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},400);return}
+ if(a==='qr'){close();SB().go&&SB().go('home');setTimeout(()=>{const e=$('mqr');e&&e.click()},400);return}
+ return _act3(a,l)};
+// প্রথম ২০ সেকেন্ড পর হালকা ইঙ্গিত (সেশনে একবার), যাতে সহকারীর কথা মনে পড়ে
+setTimeout(()=>{try{if(sessionStorage.getItem('nudge')||$('cp').classList.contains('on'))return;sessionStorage.setItem('nudge','1')}catch(e){return}
+ const S=SB().S?SB().S():{},vd=S.voteDate||CF().voteDate,t=vd?new Date(vd).getTime():0,days=t?Math.ceil((t-Date.now())/864e5):null;
+ const msg=days!==null&&days<=0&&days>-1?'আজ ভোটের দিন! স্লিপ বের করে কেন্দ্র জেনে নিন।':days!==null&&days>0&&days<=3?'ভোটের আর '+a2b(days)+' দিন। স্লিপ বের করবেন?':'🎫 ভোটার স্লিপ বের করতে চান? আমি সাহায্য করব।';
+ const n=document.createElement('div');n.id='cbn';n.innerHTML='<span>'+esc(msg)+'</span><button aria-label="বন্ধ">✕</button>';document.body.appendChild(n);
+ n.onclick=e=>{n.remove();if(!e.target.closest('button'))$('cb').click()};setTimeout(()=>n.remove(),14000)},20000);
 // ---------- সংযোগ ----------
-const QS=[['🎫 ভোটার স্লিপ বের করুন','slip'],['ভোট কবে?','ask:ভোট কবে'],['ভোট দেওয়ার নিয়ম','ask:ভোট দেওয়ার নিয়ম'],['প্রার্থীর পরিচয়','ask:প্রার্থী কে'],['ইশতেহার','ask:ইশতেহার'],['কর্মসূচি','ask:কর্মসূচি'],['সমস্যা জানাতে চাই','ask:সমস্যা জানাব'],['যোগাযোগ','ask:যোগাযোগ']];
-$('cq').innerHTML='';QS.forEach(q=>{const b=document.createElement('button');b.textContent=q[0];b.onclick=()=>{if(q[1]==='slip'){user(q[0]);askSlip()}else{user(q[0]);reply(q[1].slice(4))}};$('cq').appendChild(b)});
+const QS=[['🎫 ভোটার স্লিপ বের করুন','slip'],['ভোট কবে?','ask:ভোট কবে'],['ভোট দেওয়ার নিয়ম','ask:ভোট দেওয়ার নিয়ম'],['প্রার্থীর পরিচয়','ask:প্রার্থী কে'],['ইশতেহার','ask:ইশতেহার'],['কর্মসূচি','ask:কর্মসূচি'],['📍 ভোট কেন্দ্র','ask:আমার ভোট কেন্দ্র কোথায়'],['সমস্যা জানাতে চাই','ask:সমস্যা জানাব'],['🔎 সমস্যার অবস্থা','ask:সমস্যার অবস্থা দেখব'],['🌾 সমর্থন জানান','sup'],['যোগাযোগ','ask:যোগাযোগ']];
+$('cq').innerHTML='';QS.forEach(q=>{const b=document.createElement('button');b.textContent=q[0];b.onclick=()=>{if(q[1]==='slip'){user(q[0]);askSlip()}else if(q[1].startsWith('ask:')){user(q[0]);reply(q[1].slice(4))}else{act(q[1],q[0])}};$('cq').appendChild(b)});
 const send=()=>{const v=$('ci').value.trim();if(!v)return;$('ci').value='';user(v);reply(v)};
 $('cs').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()};
 $('cx').onclick=close;
