@@ -137,7 +137,7 @@ async function lookup(o){
  else{const ex=L.filter(x=>x.nn===o2.name.join(' ')&&x.nf===o2.fa.join(' '));if(ex.length==1)pick=ex[0]}
  if(pick){pend=null;mode=null;return showSlip(pick)}
  pend=o2;mode='slip';
- if(L.length<=5)return bot('একই তথ্যে <b>'+bn(L.length)+' জন</b> পাওয়া গেছে। আপনি কোনজন?',L.map(x=>[x.nm+' · পিতা '+x.fa+' · ওয়ার্ড '+a2b(x.w)+(x.dob?' · জন্ম '+a2b(String(x.dob).slice(-4)):''),'pick:'+x.v]))
+ if(L.length<=5)return bot('একই তথ্যে <b>'+bn(L.length)+' জন</b> পাওয়া গেছে। আপনি কোনজন?',L.map(x=>[x.nm+' · পিতা '+x.fa+' · ওয়ার্ড '+a2b(x.w)+' · ক্রমিক '+a2b(x.s)+(x.g?' (মহিলা)':'')+(x.dob?' · জন্ম '+a2b(String(x.dob).slice(-4)):''),'pick:'+x.v]))
  return bot('অনেকজন মিলে যাচ্ছে ('+bn(L.length)+' জন)। নির্দিষ্ট করতে <b>মাতার নাম</b> বা <b>জন্মসাল</b> (যেমন ১৯৮৫) বা <b>ওয়ার্ড নম্বর</b> যোগ করে লিখুন।')}
 const _act=act;act=function(a,l){if(a.startsWith('pick:')){const r=DB&&DB.byV.get(a.slice(5));if(r){user(l.split(' · ')[0]);pend=null;mode=null;return showSlip(r)}}return _act(a,l)};
 // ---------- উত্তর ----------
