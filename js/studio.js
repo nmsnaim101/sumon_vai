@@ -1,4 +1,4 @@
-const S={i:null,o:null,x:0,y:0,z:1,r:0,sq:0,tr:0,t:0},E=$('ed'),P=new Map();let d0=0;
+const S={i:null,o:null,x:0,y:0,z:1,r:0,sq:0,tr:0,t:6},E=$('ed'),P=new Map();let d0=0;
 const eh=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),tl=s=>{s=String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');return s[0]=='0'?'+88'+s:'+'+s};
 $('bio').textContent=CFG.bio;$('pl').innerHTML=CFG.pledges.map(p=>`<details class="pd"><summary>${eh(p.t)}</summary><p>${eh(p.d)}</p></details>`).join('');
 $('mf').innerHTML=CFG.pledges.map((p,i)=>`<details class="card"${i?'':' open'}><summary><b>${eh(p.t)}</b></summary><p>${eh(p.d)}</p><ul>${p.pts.map(x=>`<li>${eh(x)}</li>`).join('')}</ul><div class="more">${(p.more||[]).map(t=>`<p>${eh(t)}</p>`).join('')}</div></details>`).join('');
@@ -34,7 +34,7 @@ $('bg').onclick=async()=>{const b=$('bg'),t0='✨ ব্যাকগ্রাউ
  try{const m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.6.0/+esm'),bl=await m.removeBackground(S.o.src,{progress:(k,c,t)=>b.textContent='⏳ '+Math.round(c/t*100)+'%'}),im=new Image();
   im.onload=()=>{S.i=im;S.tr=1;b.textContent='↩ আগের ছবি';ped()};im.src=URL.createObjectURL(bl)}catch(e){b.textContent=t0;toast('ব্যাকগ্রাউন্ড মোছা যায়নি — নিচের লিংকের সাইট ব্যবহার করুন');$('bl').open=true}};
 const TP=['১ · সার্বজনীন','২ · ধানের শীষ পোস্টার','৩ · নীল আধুনিক','৪ · বিজয় পতাকা','৫ · সবুজ-হলুদ','৬ · রাজকীয় মেরুন','৭ · বিজয় দিবস','প্রোফাইল ফ্রেম'],ND=7,ORD=[0,9,1,2,3,4,10,5]; // ORD: তালিকার ক্রম → ডিজাইন কোড
-$('tp').innerHTML=TP.map((t,i)=>`<button data-i="${i}" class="${i?'':'on'}">${i<ND?'<canvas width="108" height="135"></canvas>':''}<span>${t}</span></button>`).join('');
+$('tp').innerHTML=TP.map((t,i)=>`<button data-i="${i}" class="${i==6?'on':''}">${i<ND?'<canvas width="108" height="135"></canvas>':''}<span>${t}</span></button>`).join('');
 $('tp').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.t=+b.dataset.i;[...$('tp').children].forEach(c=>c.classList.toggle('on',c==b))};
 async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Promise.all([tt==9?img(CFG.banner2||'img/banner2_bg.jpg'):null,img(CFG.photo),img(CFG.symbolImg),img(CFG.hero||CFG.photo),img(CFG.heroCut),img(CFG.late),...CFG.leaders.map(img)]);await document.fonts.load('700 30px BnEmbed');
  const x=c.getContext('2d'),W=1080,H=t<ND?1350:W,C=CFG.color,foot='প্রচারে: '+CFG.union+'ের সর্বস্তরের জনগণ।',bis='বিসমিল্লাহির রাহমানির রাহীম',pm=(CFG.pet||CFG.name)+'কে চেয়ারম্যান হিসেবে দেখতে চাই';c.width=W;c.height=H;x.textAlign='center';x.textBaseline='alphabetic';
@@ -167,7 +167,7 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   x.save();x.beginPath();x.moveTo(0,760);x.bezierCurveTo(260,700,520,860,W,780);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fillStyle=lg(0,760,0,H,['#1b9a52','#0a5c36']);x.fill();x.restore();
   x.fillStyle='#0b3d2d';txt(x,bis,540,34,24,520,'700');
   pill(330,62,170,44,'#d4202c','#fff',2);x.fillStyle='#fff';txt(x,'বাংলাদেশ',330,94,28,150,'700');pill(520,62,170,44,'#0b8a4f','#fff',2);x.fillStyle='#fff';txt(x,'জিন্দাবাদ',520,94,28,150,'700');
-  rim(zi,88,168,66,8);rim(lp[1],248,168,66,8);rim(lp[0],878,262,158,10);
+  rim(zi,88,168,66,8);rim(lp[1],248,168,66,8);rim(lp[0],885,252,126,10);
   // শহীদ মিনার (সরল রেখাচিত্র)
   x.save();x.fillStyle='#d4202c';x.strokeStyle='#fff';x.lineWidth=3;[[-66,70],[-33,96],[0,118],[33,96],[66,70]].forEach(a=>{const cx=130+a[0],hh=a[1];x.beginPath();x.moveTo(cx-12,610);x.lineTo(cx-6,610-hh);x.lineTo(cx+6,610-hh);x.lineTo(cx+12,610);x.closePath();x.fill();x.stroke()});x.fillRect(48,606,164,12);x.restore();
   x.save();x.fillStyle='#d4202c';x.beginPath();x.arc(130,455,0,0,7);x.fill();x.restore();
@@ -190,16 +190,13 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   st('মুক্তিযুদ্ধে সকল নির্যাতিতা নারী,',540,700,38,940,'#0b3d2d','#fff',8,'800');
   st('বীর মুক্তিযোদ্ধা ও বীর শহীদদের প্রতি',540,746,38,940,'#0b3d2d','#fff',8,'800');
   st('বিনম্র শ্রদ্ধা',540,850,118,900,'#d4202c','#fff',14,'800');
-  // নেতৃবৃন্দ ও প্রার্থী (বাম পাশ বরাবর)
-  x.save();x.fillStyle='rgba(255,255,255,.22)';rr(24,880,420,372,34);x.fill();x.restore();
-  rim(bu,234,960,66,7);rib('বরকত উল্ল্যা বুলু',234,1008,232,34,'#0b3d2d');
-  rim(ka,130,1128,58,6);rib('বাবু কামাখ্যা দাস',130,1170,190,30,'#0b3d2d');
-  rim(ab,338,1128,58,6);rib('আবেদ ভাই',338,1170,130,30,'#0b3d2d');
-  // সমর্থকের ছবি — হালকা ও ছোট
-  x.save();x.globalAlpha=.97;x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(770,1040,196,0,7);x.fill();x.restore();ring(770,1040,196,'#f0c75e',5);sup(x,770,1040,186);
+  // নেতৃবৃন্দ ও প্রার্থী (বাম পাশ বরাবর, নাম ছাড়া)
+  x.save();x.fillStyle='rgba(255,255,255,.2)';rr(24,872,420,380,34);x.fill();x.restore();
+  rim(bu,232,934,64,7);rim(ka,118,1040,52,6);rim(ab,346,1070,52,6);
+  // সমর্থকের ছবি — বড়
+  x.save();x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(815,1045,208,0,7);x.fill();x.restore();ring(815,1045,208,'#f0c75e',5);sup(x,815,1045,198);
   // সুমন ভাই — সমর্থকের চেয়ে ছোট, বাকিদের চেয়ে বড়
-  x.save();sh(16,.4);x.fillStyle='#fff';x.beginPath();x.arc(535,1160,84,0,7);x.fill();x.restore();x.save();x.beginPath();x.arc(535,1160,78,0,7);x.clip();x.fillStyle='#e9f6ec';x.fillRect(450,1070,170,180);{const i=hc||hr;if(i){const w=170,h=w*i.height/i.width;x.drawImage(i,535-w/2,1160-h*.42,w,h)}}x.restore();ring(535,1160,78,'#f0c75e',5);
-  rib('সুমন ভাই',535,1208,150,30,'#d4202c');
+  {const cx=232,cy=1184,r=68;x.save();sh(16,.4);x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r+6,0,7);x.fill();x.restore();x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.fillStyle='#e9f6ec';x.fillRect(cx-r,cy-r,2*r,2*r);{const i=hc||hr;if(i){const w=2*r+16,h=w*i.height/i.width;x.drawImage(i,cx-w/2,cy-h*.42,w,h)}}x.restore();ring(cx,cy,r+3,'#f0c75e',5)}
   // নিচের ফিতা
   x.save();sh(14,.4);x.fillStyle=lg(0,0,0,1,['#0a7a47','#0a7a47']);x.fillRect(0,1262,W,88);x.restore();x.fillStyle=lg(0,1262,0,1350,['#13a45f','#07592f']);x.fillRect(0,1262,W,88);x.fillStyle='#d4202c';x.fillRect(0,1262,W,6);
   if(nm){x.fillStyle='#fff';txt(x,nm,540,1312,52,960,'800');if(dg){x.fillStyle='#ffe27a';txt(x,dg,540,1342,26,940,'600')}}else{x.fillStyle='#fff';txt(x,(CFG.pet||CFG.name)+' — '+CFG.post,540,1312,40,960,'800');x.fillStyle='#ffe27a';txt(x,CFG.union,540,1342,26,940,'600')}
