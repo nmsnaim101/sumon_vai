@@ -158,16 +158,16 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   ring(812,838,244,'#fff',6);spic(812,838,234,'#fff','#fff');
   np(812,1084,350,'#fff','#0d7a3e',4,'#0a4a2a',38)}
  else if(tt==10){ // ৭ · বিজয় দিবস — ১৬ ডিসেম্বর
-  const [zi,bu,ka,ab]=await Promise.all(['img/vd_zia.jpg','img/vd_bulu.jpg','img/vd_kamakhya.jpg','img/vd_abed.jpg'].map(img)),
-  rim=(i,cx,cy,r,lw)=>{if(!i)return;x.save();sh(14,.4);x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r+lw,0,7);x.fill();x.restore();cover(x,i,cx,cy,r);ring(cx,cy,r+lw/2,'#f0c75e',lw/2)},
+  const [zi,bu,ka,ab,tk,kh]=await Promise.all(['img/vd_zia.png','img/vd_bulu.png','img/vd_kamakhya.png','img/vd_abed.png','img/vd_tarek.png','img/vd_khaleda.png'].map(img)),
+  fig=(i,cx,top,h,fd)=>{if(!i)return;const w=h*i.width/i.height,o=document.createElement('canvas');o.width=Math.ceil(w);o.height=Math.ceil(h);const g=o.getContext('2d');g.drawImage(i,0,0,w,h);g.globalCompositeOperation='destination-in';const q=g.createLinearGradient(0,h*(1-(fd||.22)),0,h);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,h);x.save();sh(16,.35);x.drawImage(o,cx-w/2,top,w,h);x.restore()},
   rib=(s,cx,y,w,h,f)=>{x.save();sh(8,.35);rr(cx-w/2,y,w,h,h/2);x.fillStyle=f;x.fill();x.restore();x.fillStyle='#fff';txt(x,s,cx,y+h*.72,h*.6,w-18,'700')};
   x.fillStyle=lg(0,0,W,H,['#fff6b8','#ffd84a','#f4b400']);x.fillRect(0,0,W,H);
   x.save();x.beginPath();x.moveTo(470,0);x.lineTo(W,0);x.lineTo(W,820);x.bezierCurveTo(780,640,560,360,470,0);x.closePath();x.fillStyle=lg(470,0,W,820,['#0b8a4f','#067a43','#04552e']);x.fill();x.restore();
   x.save();x.beginPath();x.moveTo(W,520);x.bezierCurveTo(780,640,700,820,560,H);x.lineTo(W,H);x.closePath();x.fillStyle=lg(560,520,W,H,['#f58a2b','#e03a26']);x.fill();x.restore();
   x.save();x.beginPath();x.moveTo(0,760);x.bezierCurveTo(260,700,520,860,W,780);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fillStyle=lg(0,760,0,H,['#1b9a52','#0a5c36']);x.fill();x.restore();
   x.fillStyle='#0b3d2d';txt(x,bis,540,34,24,520,'700');
-  pill(330,62,170,44,'#d4202c','#fff',2);x.fillStyle='#fff';txt(x,'বাংলাদেশ',330,94,28,150,'700');pill(520,62,170,44,'#0b8a4f','#fff',2);x.fillStyle='#fff';txt(x,'জিন্দাবাদ',520,94,28,150,'700');
-  rim(zi,88,168,66,8);rim(lp[1],248,168,66,8);rim(lp[0],885,252,126,10);
+  pill(470,62,170,44,'#d4202c','#fff',2);x.fillStyle='#fff';txt(x,'বাংলাদেশ',470,94,28,150,'700');pill(660,62,170,44,'#0b8a4f','#fff',2);x.fillStyle='#fff';txt(x,'জিন্দাবাদ',660,94,28,150,'700');
+  fig(zi,95,50,185,.18);fig(tk,265,45,195,.18);fig(kh,895,95,300,.2);
   // পতাকা
   x.save();x.translate(740,450);x.rotate(-.1);x.fillStyle='#4a2b0a';x.fillRect(-8,-6,8,230);x.fillStyle='#0b8a4f';x.beginPath();x.moveTo(0,0);x.bezierCurveTo(60,-26,120,26,190,-4);x.lineTo(190,116);x.bezierCurveTo(120,146,60,92,0,120);x.closePath();x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke();x.fillStyle='#d4202c';x.beginPath();x.arc(92,58,32,0,7);x.fill();x.restore();
   // শান্তির পায়রা
@@ -186,11 +186,11 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   st('বীর মুক্তিযোদ্ধা ও বীর শহীদদের প্রতি',540,746,38,940,'#0b3d2d','#fff',8,'800');
   st('বিনম্র শ্রদ্ধা',540,850,118,900,'#d4202c','#fff',14,'800');
   // নেতৃবৃন্দ (বুলু, কামাখ্যা, আবেদ) — ওপরে বাম পাশে, নাম ছাড়া
-  rim(bu,172,365,70,7);rim(ka,100,525,60,6);rim(ab,258,600,60,6);
+  fig(bu,150,265,160,.2);fig(ka,108,435,175,.22);fig(ab,252,515,175,.22);
   // সমর্থকের ছবি — বড়
   x.save();x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(850,1052,216,0,7);x.fill();x.restore();ring(850,1052,216,'#f0c75e',5);sup(x,850,1052,206);
   // সুমন ভাই — নেতাদের নিচে, তাদের চেয়ে বড়, সমর্থকের চেয়ে ছোট
-  {const cx=215,cy=1010,r=140;x.save();sh(18,.4);x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r+7,0,7);x.fill();x.restore();x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.fillStyle='#e9f6ec';x.fillRect(cx-r,cy-r,2*r,2*r);{const i=hc||hr;if(i){const w=2*r+20,h=w*i.height/i.width;x.drawImage(i,cx-w/2,cy-h*.4,w,h)}}x.restore();ring(cx,cy,r+3,'#f0c75e',6)}
+  fig(hc||hr,215,790,360,.2);
   // নিচের ফিতা
   x.save();sh(14,.4);x.fillStyle=lg(0,0,0,1,['#0a7a47','#0a7a47']);x.fillRect(0,1262,W,88);x.restore();x.fillStyle=lg(0,1262,0,1350,['#13a45f','#07592f']);x.fillRect(0,1262,W,88);x.fillStyle='#d4202c';x.fillRect(0,1262,W,6);
   if(nm){x.fillStyle='#fff';txt(x,nm,540,1312,52,960,'800');if(dg){x.fillStyle='#ffe27a';txt(x,dg,540,1342,26,940,'600')}}else{x.fillStyle='#fff';txt(x,(CFG.pet||CFG.name)+' — '+CFG.post,540,1312,40,960,'800');x.fillStyle='#ffe27a';txt(x,CFG.union,540,1342,26,940,'600')}
