@@ -172,13 +172,13 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   // পতাকা
   x.save();x.translate(740,450);x.rotate(-.1);x.fillStyle='#4a2b0a';x.fillRect(-8,-6,8,230);x.fillStyle='#0b8a4f';x.beginPath();x.moveTo(0,0);x.bezierCurveTo(60,-26,120,26,190,-4);x.lineTo(190,116);x.bezierCurveTo(120,146,60,92,0,120);x.closePath();x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke();x.fillStyle='#d4202c';x.beginPath();x.arc(92,58,32,0,7);x.fill();x.restore();
   // শান্তির পায়রা
-  x.save();x.translate(470,268);x.scale(.86,.86);sh(10,.3);x.fillStyle='#e6efe9';x.beginPath();x.moveTo(-6,-6);x.bezierCurveTo(-40,-86,10,-126,70,-112);x.bezierCurveTo(40,-80,26,-44,24,-6);x.fill();
+  x.save();x.translate(455,232);x.scale(.84,.84);sh(10,.3);x.fillStyle='#e6efe9';x.beginPath();x.moveTo(-6,-6);x.bezierCurveTo(-40,-86,10,-126,70,-112);x.bezierCurveTo(40,-80,26,-44,24,-6);x.fill();
   x.fillStyle='#fff';x.beginPath();x.moveTo(-58,10);x.bezierCurveTo(-90,26,-120,46,-150,40);x.bezierCurveTo(-130,22,-104,-2,-70,-8);x.closePath();x.fill();
   x.beginPath();x.ellipse(0,6,60,25,-.25,0,7);x.fill();x.beginPath();x.arc(58,-14,16,0,7);x.fill();
   x.shadowColor='transparent';x.fillStyle='#f59a2b';x.beginPath();x.moveTo(72,-20);x.lineTo(94,-12);x.lineTo(72,-8);x.closePath();x.fill();x.fillStyle='#222';x.beginPath();x.arc(62,-18,2.6,0,7);x.fill();
   x.fillStyle='#fff';x.strokeStyle='#cfdcd5';x.lineWidth=2;x.beginPath();x.moveTo(-14,-8);x.bezierCurveTo(-60,-70,-20,-132,60,-130);x.bezierCurveTo(30,-96,18,-50,22,-6);x.closePath();x.fill();x.stroke();x.restore();
   // শিরোনাম
-  rib('১৬ ডিসেম্বরের মহান',560,300,330,50,'#d4202c');
+  rib('১৬ ডিসেম্বরের মহান',560,268,330,50,'#d4202c');
   st('বিজয়',560,478,165,620,lg(0,380,0,500,['#ffe27a','#ff9a1f']),'#3a0008',16,'800');
   st('দিবস',600,592,136,520,lg(0,470,0,580,['#ffe27a','#ff9a1f']),'#3a0008',14,'800');
   // শ্রদ্ধাঞ্জলি
