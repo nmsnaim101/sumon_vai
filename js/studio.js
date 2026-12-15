@@ -188,14 +188,15 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   // নেতৃবৃন্দ (বুলু, কামাখ্যা, আবেদ) — ওপরে বাম পাশে, নাম ছাড়া
   fig(bu,150,265,160,.2);fig(ka,108,435,175,.22);fig(ab,252,515,175,.22);
   // সমর্থকের ছবি — বড়
-  x.save();x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(850,1030,208,0,7);x.fill();x.restore();ring(850,1030,208,'#f0c75e',5);sup(x,850,1030,198);
+  x.save();x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(846,1034,220,0,7);x.fill();x.restore();ring(846,1034,220,'#f0c75e',5);sup(x,846,1034,210);
   // সুমন ভাই — নেতাদের নিচে, তাদের চেয়ে বড়, সমর্থকের চেয়ে ছোট
   fig(hc||hr,208,725,360,.2);
   // নিচের ফিতা
   x.save();sh(14,.4);x.fillStyle=lg(0,0,0,1,['#0a7a47','#0a7a47']);x.fillRect(0,1262,W,88);x.restore();x.fillStyle=lg(0,1262,0,1350,['#13a45f','#07592f']);x.fillRect(0,1262,W,88);x.fillStyle='#d4202c';x.fillRect(0,1262,W,6);
-  if(nm||dg){const two=nm&&dg,h=two?118:76,y=1236-h,w=420,cx=846;x.save();sh(18,.5);rr(cx-w/2,y,w,h,26);x.fillStyle=lg(0,y,0,y+h,['#0d8a52','#053a22']);x.fill();x.restore();rr(cx-w/2,y,w,h,26);x.lineWidth=4;x.strokeStyle='#f0c75e';x.stroke();rr(cx-w/2+8,y+8,w-16,h-16,19);x.lineWidth=1.5;x.strokeStyle='rgba(240,199,94,.55)';x.stroke();
+  if(nm||dg){const two=nm&&dg,h=two?118:76,y=1238-h,w=420,cx=846;x.save();sh(18,.5);rr(cx-w/2,y,w,h,26);x.fillStyle=lg(0,y,0,y+h,['#0d8a52','#053a22']);x.fill();x.restore();rr(cx-w/2,y,w,h,26);x.lineWidth=4;x.strokeStyle='#f0c75e';x.stroke();rr(cx-w/2+8,y+8,w-16,h-16,19);x.lineWidth=1.5;x.strokeStyle='rgba(240,199,94,.55)';x.stroke();
    if(nm)st(nm,cx,two?y+58:y+h/2+16,52,w-44,lg(0,y,0,y+60,['#ffffff','#ffe27a']),'#022a17',7,'800');if(dg){x.fillStyle='#ffe27a';txt(x,dg,cx,y+h-24,28,w-50,'700')}
-   x.fillStyle='#fff';txt(x,foot,540,1316,30,960,'600')}else{x.fillStyle='#fff';txt(x,(CFG.pet||CFG.name)+' — '+CFG.post,540,1312,40,960,'800');x.fillStyle='#ffe27a';txt(x,CFG.union,540,1342,26,940,'600')}
+     }
+  x.fillStyle='#fff';txt(x,'মুরাদ জিয়াউর রহমান সুমন ভাইকে',540,1300,34,960,'800');x.fillStyle='#ffe27a';txt(x,'৬নং রাজগঞ্জ ইউনিয়নের চেয়ারম্যান হিসেবে দেখতে চাই',540,1337,30,960,'700')
  }
  else{ // প্রোফাইল ফ্রেম
   const ft1=CFG.frame1||(CFG.name||'').replace(/[()]/g,'')+' ভাইকে',ft2=CFG.frame2||'চেয়ারম্যান হিসেবে দেখতে চাই';
