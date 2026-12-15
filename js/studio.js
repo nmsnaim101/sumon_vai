@@ -158,8 +158,9 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   ring(812,838,244,'#fff',6);spic(812,838,234,'#fff','#fff');
   np(812,1084,350,'#fff','#0d7a3e',4,'#0a4a2a',38)}
  else if(tt==10){ // ৭ · বিজয় দিবস — ১৬ ডিসেম্বর
-  const [zi,bu,ka,ab,tk,kh]=await Promise.all(['img/vd_zia.png','img/vd_bulu.png','img/vd_kamakhya.png','img/vd_abed.png','img/vd_tarek.png','img/vd_khaleda.png'].map(img)),
+  const [zi0,tk0,bu,ka,ab,kh]=await Promise.all(['img/vd_zia.jpg','img/leader2.jpg','img/vd_bulu.png','img/vd_kamakhya.png','img/vd_abed.png','img/vd_khaleda.png'].map(img)),
   fig=(i,cx,top,h,fd)=>{if(!i)return;const w=h*i.width/i.height,o=document.createElement('canvas');o.width=Math.ceil(w);o.height=Math.ceil(h);const g=o.getContext('2d');g.drawImage(i,0,0,w,h);g.globalCompositeOperation='destination-in';const q=g.createLinearGradient(0,h*(1-(fd||.22)),0,h);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,h);x.save();sh(16,.35);x.drawImage(o,cx-w/2,top,w,h);x.restore()},
+  ring2=(i,cx,cy,r)=>{if(!i)return;x.save();sh(14,.4);x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,r+6,0,7);x.fill();x.restore();cover(x,i,cx,cy,r);ring(cx,cy,r+3,'#f0c75e',5)},
   rib=(s,cx,y,w,h,f)=>{x.save();sh(8,.35);rr(cx-w/2,y,w,h,h/2);x.fillStyle=f;x.fill();x.restore();x.fillStyle='#fff';txt(x,s,cx,y+h*.72,h*.6,w-18,'700')};
   x.fillStyle=lg(0,0,W,H,['#fff6b8','#ffd84a','#f4b400']);x.fillRect(0,0,W,H);
   x.save();x.beginPath();x.moveTo(470,0);x.lineTo(W,0);x.lineTo(W,820);x.bezierCurveTo(780,640,560,360,470,0);x.closePath();x.fillStyle=lg(470,0,W,820,['#0b8a4f','#067a43','#04552e']);x.fill();x.restore();
@@ -167,7 +168,7 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   x.save();x.beginPath();x.moveTo(0,760);x.bezierCurveTo(260,700,520,860,W,780);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fillStyle=lg(0,760,0,H,['#1b9a52','#0a5c36']);x.fill();x.restore();
   x.fillStyle='#0b3d2d';txt(x,bis,540,34,24,520,'700');
   pill(470,62,170,44,'#d4202c','#fff',2);x.fillStyle='#fff';txt(x,'বাংলাদেশ',470,94,28,150,'700');pill(660,62,170,44,'#0b8a4f','#fff',2);x.fillStyle='#fff';txt(x,'জিন্দাবাদ',660,94,28,150,'700');
-  fig(zi,95,50,185,.18);fig(tk,265,45,195,.18);fig(kh,895,95,300,.2);
+  ring2(zi0,80,135,54);ring2(tk0,208,135,54);fig(kh,895,95,300,.2);
   // পতাকা
   x.save();x.translate(740,450);x.rotate(-.1);x.fillStyle='#4a2b0a';x.fillRect(-8,-6,8,230);x.fillStyle='#0b8a4f';x.beginPath();x.moveTo(0,0);x.bezierCurveTo(60,-26,120,26,190,-4);x.lineTo(190,116);x.bezierCurveTo(120,146,60,92,0,120);x.closePath();x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke();x.fillStyle='#d4202c';x.beginPath();x.arc(92,58,32,0,7);x.fill();x.restore();
   // শান্তির পায়রা
@@ -178,24 +179,23 @@ async function draw(t,c,nm){const tt=ORD[t],[b2,cp,sy,hr,hc,lt,...lp]=await Prom
   x.fillStyle='#fff';x.strokeStyle='#cfdcd5';x.lineWidth=2;x.beginPath();x.moveTo(-14,-8);x.bezierCurveTo(-60,-70,-20,-132,60,-130);x.bezierCurveTo(30,-96,18,-50,22,-6);x.closePath();x.fill();x.stroke();x.restore();
   // শিরোনাম
   rib('১৬ ডিসেম্বরের মহান',560,300,330,50,'#d4202c');
-  st('বিজয়',560,492,175,620,lg(0,380,0,500,['#ffe27a','#ff9a1f']),'#3a0008',16,'800');
-  st('দিবস',600,578,150,520,lg(0,470,0,580,['#ffe27a','#ff9a1f']),'#3a0008',14,'800');
+  st('বিজয়',560,478,165,620,lg(0,380,0,500,['#ffe27a','#ff9a1f']),'#3a0008',16,'800');
+  st('দিবস',600,592,136,520,lg(0,470,0,580,['#ffe27a','#ff9a1f']),'#3a0008',14,'800');
   // শ্রদ্ধাঞ্জলি
-  pill(540,600,260,56,'#d4202c','#fff',3);x.fillStyle='#fff';txt(x,'১৯৭১ সালে',540,640,38,240,'800');
-  st('মুক্তিযুদ্ধে সকল নির্যাতিতা নারী,',540,700,38,940,'#0b3d2d','#fff',8,'800');
-  st('বীর মুক্তিযোদ্ধা ও বীর শহীদদের প্রতি',540,746,38,940,'#0b3d2d','#fff',8,'800');
-  st('বিনম্র শ্রদ্ধা',540,850,118,900,'#d4202c','#fff',14,'800');
+  pill(540,616,260,54,'#d4202c','#fff',3);x.fillStyle='#fff';txt(x,'১৯৭১ সালে',540,654,37,240,'800');
+  st('মুক্তিযুদ্ধে সকল নির্যাতিতা নারী,',540,712,36,940,'#0b3d2d','#fff',8,'800');
+  st('বীর মুক্তিযোদ্ধা ও বীর শহীদদের প্রতি',540,756,36,940,'#0b3d2d','#fff',8,'800');
+  st('বিনম্র শ্রদ্ধা',540,858,110,900,'#d4202c','#fff',14,'800');
   // নেতৃবৃন্দ (বুলু, কামাখ্যা, আবেদ) — ওপরে বাম পাশে, নাম ছাড়া
-  fig(bu,150,265,160,.2);fig(ka,108,435,175,.22);fig(ab,252,515,175,.22);
+  fig(bu,150,265,160,.2);fig(ka,100,440,175,.22);fig(ab,268,505,175,.22);
   // সমর্থকের ছবি — বড়
   x.save();x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(846,1034,220,0,7);x.fill();x.restore();ring(846,1034,220,'#f0c75e',5);sup(x,846,1034,210);
   // সুমন ভাই — নেতাদের নিচে, তাদের চেয়ে বড়, সমর্থকের চেয়ে ছোট
   fig(hc||hr,208,725,360,.2);
   // নিচের ফিতা
   x.save();sh(14,.4);x.fillStyle=lg(0,0,0,1,['#0a7a47','#0a7a47']);x.fillRect(0,1262,W,88);x.restore();x.fillStyle=lg(0,1262,0,1350,['#13a45f','#07592f']);x.fillRect(0,1262,W,88);x.fillStyle='#d4202c';x.fillRect(0,1262,W,6);
-  if(nm||dg){const two=nm&&dg,h=two?118:76,y=1238-h,w=420,cx=846;x.save();sh(18,.5);rr(cx-w/2,y,w,h,26);x.fillStyle=lg(0,y,0,y+h,['#0d8a52','#053a22']);x.fill();x.restore();rr(cx-w/2,y,w,h,26);x.lineWidth=4;x.strokeStyle='#f0c75e';x.stroke();rr(cx-w/2+8,y+8,w-16,h-16,19);x.lineWidth=1.5;x.strokeStyle='rgba(240,199,94,.55)';x.stroke();
-   if(nm)st(nm,cx,two?y+58:y+h/2+16,52,w-44,lg(0,y,0,y+60,['#ffffff','#ffe27a']),'#022a17',7,'800');if(dg){x.fillStyle='#ffe27a';txt(x,dg,cx,y+h-24,28,w-50,'700')}
-     }
+  if(nm||dg){const two=nm&&dg,h=two?88:56,y=1256-h,w=380,cx=846;x.save();sh(16,.5);rr(cx-w/2,y,w,h,22);x.fillStyle=lg(0,y,0,y+h,['#0d8a52','#053a22']);x.fill();x.restore();rr(cx-w/2,y,w,h,22);x.lineWidth=3;x.strokeStyle='#f0c75e';x.stroke();
+   if(nm)st(nm,cx,two?y+40:y+h/2+13,38,w-40,'#fff','#022a17',5,'800');if(dg){x.fillStyle='#ffe27a';txt(x,dg,cx,y+h-17,23,w-44,'700')}}
   x.fillStyle='#fff';txt(x,'মুরাদ জিয়াউর রহমান সুমন ভাইকে',540,1300,34,960,'800');x.fillStyle='#ffe27a';txt(x,'৬নং রাজগঞ্জ ইউনিয়নের চেয়ারম্যান হিসেবে দেখতে চাই',540,1337,30,960,'700')
  }
  else{ // প্রোফাইল ফ্রেম
