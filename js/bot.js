@@ -32,7 +32,7 @@ function bot(html,acts,opt){busy=busy.then(async()=>{const ty=document.createEle
  await wait(Math.min(450+String(html).length*5,1300));ty.remove();const b=bubble(html,'b',acts);if(opt&&opt.after)await opt.after(b)});return busy}
 // ---------- প্লেসহোল্ডার ----------
 function fill(t){const s=SB(),S=s.S?s.S():{},C=CF();
- const tot=s.TOT?bn(s.TOT):'৩৯,৩৪০';
+ const tot=s.TOT?bn(s.TOT):'৩৯,৯১৬';
  return t.replace(/\{\{(\w+)\}\}/g,(m,k)=>{switch(k){
   case 'phone':return esc(C.phone||'');case 'tel':return C.tel||'';case 'office':return esc(C.office||'');case 'officeTel':return '+88'+String(d2a(C.office||'')).replace(/\D/g,'');
   case 'symbol':return esc(C.symbol||'ধানের শীষ');case 'name':return esc(C.name||'মুরাদ জিয়াউর রহমান (সুমন)');case 'fb':return esc(C.fb||'#');case 'site':return esc(C.site||'');
